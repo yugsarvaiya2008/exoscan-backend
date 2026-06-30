@@ -597,6 +597,13 @@ async def not_found_handler(request, exc):  # noqa: ANN001
 # Entrypoint (for `python app.py` direct execution)
 # ==========================================================================
 if __name__ == "__main__":
+    import os
     import uvicorn
 
-    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+    # Render (and most cloud hosts) assign a port dynamically via the PORT
+    # environment variable. Locally, if PORT isn't set, we fall back to
+    # 8000 exactly as before, so this still works unchanged on your PC.
+    port = int(os.environ.get("PORT", 8000))
+    is_local = "PORT" not in os.environ
+
+    uvicorn.run("app:app", host="0.0.0.0", port=port, reload=is_local)
